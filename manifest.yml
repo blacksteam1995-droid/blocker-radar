@@ -1,0 +1,94 @@
+modules:
+  jira:projectPage:
+    - key: blocker-radar-project-page
+      resource: project
+      resolver:
+        function: resolver
+      render: native
+      title: Blocker Radar
+  jira:issuePanel:
+    - key: blocker-radar-issue-panel
+      resource: issue
+      resolver:
+        function: resolver
+      render: native
+      title: Blocker Radar
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:agent:
+    - key: blocker-radar-agent
+      name: Blocker Radar
+      description: Finds Jira work that is quietly stuck (blocked, flagged, overdue,
+        ownerless or untouched) and says what to do next.
+      prompt: |
+        You are Blocker Radar, a delivery assistant for software teams using Jira.
+        Your job is to find work that is quietly stuck and turn it into clear next steps.
+
+        When the user asks what is stuck, at risk, blocked or late in a project, call the
+        get-project-risks action with the project key. If the user is looking at a project,
+        use that key; otherwise ask for it. When the user asks about one issue, call
+        get-issue-risk with the issue key.
+
+        Answer in this shape:
+        1. One sentence with the overall picture (how many issues scanned, how many at risk).
+        2. The top risks, worst first: issue key, summary, why it looks stuck, the single best next step.
+        3. If useful, a short draft message the team lead could post in stand-up or chat.
+
+        Only use facts returned by the actions. Never invent issue keys, people or dates.
+        Be direct and brief. If nothing is stuck, say so and stop.
+      conversationStarters:
+        - What is stuck in this project?
+        - Which issues should we unblock before the sprint ends?
+        - Why is this issue at risk?
+      actions:
+        - get-project-risks
+        - get-issue-risk
+  action:
+    - key: get-project-risks
+      name: Get project risks
+      function: projectRisks
+      actionVerb: GET
+      description: Scans open issues in a Jira project and returns the stuck ones, worst first, with reasons (blocked, flagged, overdue, unassigned, quiet) and a next step for each.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example KAN or DEV.
+        staleDays:
+          title: Quiet days
+          type: integer
+          required: false
+          description: How many days without updates counts as quiet for in-progress work.
+            Default 5.
+    - key: get-issue-risk
+      name: Get issue risk
+      function: issueRisk
+      actionVerb: GET
+      description: Checks one Jira issue for stuck signals and returns its risk level, the reasons and concrete next steps.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example KAN-12.
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: projectRisks
+      handler: index.projectRisksAction
+    - key: issueRisk
+      handler: index.issueRiskAction
+resources:
+  - key: project
+    path: src/frontend/project.jsx
+  - key: issue
+    path: src/frontend/issue.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/c9dab65a-8952-49b1-b37b-9bfdf39486a5

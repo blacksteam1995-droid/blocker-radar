@@ -1,0 +1,18 @@
+{
+  "name": "blocker-radar",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Blocker Radar: finds Jira work that is quietly stuck and says what to do about it.",
+  "scripts": {
+    "test": "node test/risk.test.mjs",
+    "lint": "forge lint"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/bridge": "^7.5.0",
+    "@forge/react": "^12.6.1",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.2.0"
+  }
+}
