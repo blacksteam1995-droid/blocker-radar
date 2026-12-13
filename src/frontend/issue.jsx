@@ -1,8 +1,23 @@
 import React, { useEffect, useState } from 'react';
-import ForgeReconciler, { Button, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text } from '@forge/react';
+import ForgeReconciler, {
+  Box, xcss, Button, Heading, Inline, Lozenge, ProgressBar, SectionMessage, Spinner, Stack, Strong, Text,
+} from '@forge/react';
 import { invoke } from '@forge/bridge';
 
 const LEVEL = { high: 'removed', medium: 'moved', low: 'default' };
+const BORDER = { high: 'color.border.danger', medium: 'color.border.warning', low: 'color.border' };
+
+const panelStyle = (level) => xcss({
+  borderLeftWidth: 'border.width.outline',
+  borderLeftStyle: 'solid',
+  borderLeftColor: BORDER[level],
+  paddingLeft: 'space.150',
+});
+const nextStyle = xcss({
+  backgroundColor: 'color.background.accent.green.subtlest',
+  borderRadius: 'border.radius',
+  padding: 'space.100',
+});
 
 const App = () => {
   const [r, setR] = useState(null);
@@ -30,25 +45,34 @@ const App = () => {
   };
 
   return (
-    <Stack space="space.150">
-      <Inline space="space.100" alignBlock="center">
-        <Lozenge appearance={LEVEL[r.level]} isBold>{`${r.level} risk`}</Lozenge>
-        <Text>{`score ${r.score}/100`}</Text>
-      </Inline>
-      <Stack space="space.050">
-        <Strong>Why</Strong>
-        {r.signals.map((s) => <Text key={s}>{`• ${s}`}</Text>)}
+    <Box xcss={panelStyle(r.level)}>
+      <Stack space="space.200">
+        <Stack space="space.075">
+          <Inline space="space.100" alignBlock="center">
+            <Lozenge appearance={LEVEL[r.level]} isBold>{`${r.level} risk`}</Lozenge>
+            <Heading size="small">{`${r.score}/100`}</Heading>
+          </Inline>
+          <ProgressBar value={Math.min(1, r.score / 100)} ariaLabel={`Risk score ${r.score} of 100`} />
+        </Stack>
+        <Stack space="space.050">
+          <Strong>Why it looks stuck</Strong>
+          {r.signals.map((s) => <Text key={s}>{`⚠ ${s}`}</Text>)}
+        </Stack>
+        <Box xcss={nextStyle}>
+          <Stack space="space.050">
+            <Strong>💡 What to do</Strong>
+            {r.actions.map((a) => <Text key={a}>{`• ${a}`}</Text>)}
+          </Stack>
+        </Box>
+        {nudge === 'done' ? (
+          <Lozenge appearance="success">Check-in comment posted</Lozenge>
+        ) : (
+          <Button appearance="primary" isDisabled={nudge === 'sending'} onClick={send}>
+            {nudge === 'failed' ? 'Retry' : nudge === 'sending' ? 'Posting…' : 'Post a check-in comment'}
+          </Button>
+        )}
       </Stack>
-      <Stack space="space.050">
-        <Strong>What to do</Strong>
-        {r.actions.map((a) => <Text key={a}>{`• ${a}`}</Text>)}
-      </Stack>
-      {nudge === 'done' ? (
-        <Lozenge appearance="success">Check-in comment posted</Lozenge>
-      ) : (
-        <Button isDisabled={nudge === 'sending'} onClick={send}>{nudge === 'failed' ? 'Retry' : 'Post a check-in comment'}</Button>
-      )}
-    </Stack>
+    </Box>
   );
 };
 
